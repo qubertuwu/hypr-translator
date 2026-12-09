@@ -26,7 +26,11 @@ if command -v magick >/dev/null 2>&1; then
 fi
 
 # 4. Run Tesseract OCR with both English and Russian models
-export TESSDATA_PREFIX="/home/qubert/.local/share/tessdata"
+# Модели, скачанные install.sh, лежат в ~/.local/share/tessdata;
+# если их нет — используем системный tessdata.
+if [ -f "$HOME/.local/share/tessdata/eng.traineddata" ]; then
+    export TESSDATA_PREFIX="$HOME/.local/share/tessdata"
+fi
 TEXT=$(tesseract "$TMP_IMG" stdout -l eng+rus --oem 1 2>/dev/null)
 rm -f "$TMP_IMG"
 

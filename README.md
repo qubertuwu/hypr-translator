@@ -1,74 +1,144 @@
-# 🌐 Hypr-Translator & Screen Lens for Hyprland
+<div align="center">
 
-Умный и быстрый переводчик текста и экрана для **Hyprland + Quickshell**, оптимизированный под программистов и разработчиков.
+<img src="assets/banner.svg" width="100%" alt="hypr-translator">
 
-![Bash](https://img.shields.io/badge/Language-Bash%20%7C%20QML%20%7C%20JS-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Wayland](https://img.shields.io/badge/Wayland-Hyprland-orange)
+<br>
 
----
+![QML](https://img.shields.io/badge/QML-Quickshell-41CD52?style=for-the-badge&logo=qt&logoColor=white&labelColor=0d0b1a)
+![Hyprland](https://img.shields.io/badge/Hyprland-Wayland-58E1FF?style=for-the-badge&logo=wayland&logoColor=white&labelColor=0d0b1a)
+![Tesseract](https://img.shields.io/badge/OCR-Tesseract_eng%2Brus-5A8F00?style=for-the-badge&labelColor=0d0b1a)
+![License](https://img.shields.io/badge/License-MIT-a78bfa?style=for-the-badge&labelColor=0d0b1a)
 
-## ⚡ Особенности
+**Переводчик текста и экрана для Hyprland + Quickshell: выделил → `Super + T` → перевёл. С IT-глоссарием, чтобы `race condition` не становился «состоянием расы».**
 
-* 🎯 **Перевод выделенного текста (`Super + T`)**: Просто выделите любой текст мышкой в любой программе (браузер, IDE, Telegram, терминал) и нажмите `Super + T` — переводчик мгновенно откроется с готовым переводом.
-* 📷 **Перевод области экрана (`Super + Shift + T`)**: Как в Google Lens / ножницах Windows. Обведите мышкой фрагмент экрана, картинку, субтитр или окно ошибки — система распознает текст через `Tesseract` (поддерживает и светлую, и тёмную тему) и переведет его.
-* 💻 **Режим «IT-сленг»**: Встроенная база 100+ профессиональных понятий и умный постпроцессор. Исправляет машинные ошибки:
-  * `boilerplate` → *шаблонный код (бойлерплейт)* (а не «пластина котла»)
-  * `deprecated` → *устарело / не рекомендуется* (а не «осуждаемый метод»)
-  * `thread pool` → *пул потоков* (а не «бассейн нитей»)
-  * `race condition` → *состояние гонки* (а не «состояние расы»)
-  * `out of the box` → *из коробки*
-  * `PR`, `MR`, `LGTM`, `WIP`, `middleware`, `payload`, `stack trace`, `deadlock`, `handler`, `refactoring` и т.д.
-* 🌐 **Двуязычный OCR (ENG + RUS)**: Распознает как английский, так и русский текст без мусора и артефактов.
-* ⌨️ **Работает в любой раскладке**: Бинды срабатывают как в английской, так и в русской раскладке клавиатуры.
+[Возможности](#-возможности) · [Установка](#-установка) · [Горячие клавиши](#-горячие-клавиши) · [FAQ](#-faq)
+
+</div>
 
 ---
 
-## 🚀 Быстрая установка (в одну команду)
+## ✨ Возможности
 
-Просто откройте терминал на компьютере и выполните:
+| | |
+|---|---|
+| ⌨️ **`Super + T`** | Перевод выделенного текста: работает в браузере, IDE, Telegram, терминале — где угодно, где можно выделить мышью |
+| 📷 **`Super + Shift + T`** | Google Lens на минималках: обвёл область экрана — Tesseract распознал, переводчик перевёл |
+| 💻 **IT-режим** | База из 100+ терминов + постпроцессор: `boilerplate` → «шаблонный код», `deprecated` → «устарело», `thread pool` → «пул потоков» |
+| 🌐 **Авто-направление** | Текст с кириллицей переводится на английский, латиница — на русский. Языки можно поменять в один клик |
+| 🔤 **OCR eng + rus** | Двуязычное распознавание без мусора, с апскейлом ×2 для мелких шрифтов в UI |
+| 🪟 **Любая раскладка** | Бинды дублируются кириллическими клавишами (`Super + Е`) |
+| 🎨 **Нативный вид** | Popup в стиле Quickshell/Material: копирование, вставка из буфера и primary selection, debounce-перевод на лету |
+
+## ⚙️ Как это работает
+
+```
+Super + T ─────────► popup читает primary selection (wl-paste)
+                     └─► Google Translate (clients5) ─► IT-глоссарий ─► перевод
+
+Super + Shift + T ─► slurp (выделение) ─► grim (скриншот)
+                     └─► ImageMagick ×2 ─► tesseract -l eng+rus
+                         └─► текст в буфер ─► popup с переводом
+```
+
+Окно переводчика — `PanelWindow` Quickshell (Wayland layer-shell, оверлей на активном мониторе). Перевод идёт через публичный endpoint `clients5.google.com/translate_a/t`, ключи API не нужны. OCR-скрипт кладёт распознанный текст в `wl-copy` (обычный буфер + primary) и открывает popup через IPC.
+
+## 🚀 Установка
+
+**Требуется:** Hyprland, Quickshell с конфигом `end4-pC` (например, [qubert-shell](https://github.com/qubertuwu/qubert-shell)).
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/qubertuwu/hypr-translator/main/install.sh | bash
 ```
 
-*Или через ручное клонирование:*
+Или вручную:
+
 ```bash
 git clone https://github.com/qubertuwu/hypr-translator.git
 cd hypr-translator
 ./install.sh
 ```
 
----
+Установщик сам поставит зависимости, скачает модели `eng` и `rus` в `~/.local/share/tessdata`, скопирует модуль в `~/.config/quickshell/end4-pC/modules/ii/translator`, добавит бинды в `keybinds.lua` (или `hyprland.conf`) и выполнит `hyprctl reload`.
 
-## 📦 Системные зависимости
+### Зависимости вручную
 
-Скрипт установки сам проверит и предложит установить их, но при желании можно поставить заранее:
-
-* **Arch Linux / CachyOS / Manjaro:**
-  ```bash
-  sudo pacman -S tesseract tesseract-data-eng tesseract-data-rus grim slurp imagemagick wl-clipboard
-  ```
-* **Ubuntu / Debian / Linux Mint:**
-  ```bash
-  sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus grim slurp imagemagick wl-clipboard
-  ```
-* **Fedora:**
-  ```bash
-  sudo dnf install tesseract tesseract-langpack-eng tesseract-langpack-rus grim slurp ImageMagick wl-clipboard
-  ```
-
----
+| Дистрибутив | Команда |
+|---|---|
+| **Arch / CachyOS / Manjaro** | `sudo pacman -S tesseract tesseract-data-eng tesseract-data-rus grim slurp imagemagick wl-clipboard` |
+| **Ubuntu / Debian / Mint** | `sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus grim slurp imagemagick wl-clipboard` |
+| **Fedora** | `sudo dnf install tesseract tesseract-langpack-eng tesseract-langpack-rus grim slurp ImageMagick wl-clipboard` |
 
 ## ⌨️ Горячие клавиши
 
 | Комбинация | Действие |
 |---|---|
-| **`Super + T`** | Быстрый перевод выделенного мышью текста |
-| **`Super + Shift + T`** | Выделение прямоугольной области на экране для перевода (Esc для отмены) |
-| **`Esc`** | Закрыть окно переводчика |
+| **`Super + T`** | Открыть переводчик с выделенным текстом |
+| **`Super + Shift + T`** | Выделить область экрана и перевести распознанный текст |
+| **`Esc`** | Закрыть окно |
+
+Бинды создаются в двух вариантах — латиницей и кириллицей (`SUPER + T` и `SUPER + Е`).
+
+## 💻 IT-глоссарий
+
+Режим включён по умолчанию (чип **IT** в окне переводчика). Примеры исправлений:
+
+| Машинный перевод | После глоссария |
+|---|---|
+| boilerplate | шаблонный код (бойлерплейт) |
+| deprecated | устарело / не рекомендуется |
+| race condition | состояние гонки |
+| thread pool | пул потоков |
+| out of the box | из коробки |
+| stack trace | трассировка стека |
+
+Полный список — `modules/translator/TechGlossary.js` (100+ терминов: `PR`, `MR`, `LGTM`, `WIP`, `middleware`, `payload`, `deadlock`, `handler`, `refactoring` и другие).
+
+## 📂 Структура
+
+```
+hypr-translator/
+├── install.sh                              # установщик: зависимости, модели, бинды
+├── modules/translator/
+│   ├── GoogleTranslatorPopup.qml           # окно переводчика (Quickshell)
+│   └── TechGlossary.js                     # IT-глоссарий и постпроцессор
+└── scripts/
+    └── ocr_translate_region.sh             # OCR: slurp + grim + tesseract
+```
+
+## ❓ FAQ
+
+<details>
+<summary><b>`Super + T` не срабатывает</b></summary>
+
+Проверьте, что бинды реально добавились: `grep -n translator ~/.config/hypr/hyprland/keybinds.lua` (или `hyprland.conf`). Затем `hyprctl reload`. Конфликт с существующим биндом на `SUPER + T` нужно убрать вручную.
+</details>
+
+<details>
+<summary><b>OCR не распознаёт текст</b></summary>
+
+Убедитесь, что модели на месте: `ls ~/.local/share/tessdata` — там должны быть `eng.traineddata` и `rus.traineddata`. Мелкий шрифт распознаётся лучше после увеличения области; скрипт уже делает апскейл ×2.
+</details>
+
+<details>
+<summary><b>У меня другой конфиг Quickshell</b></summary>
+
+Модуль написан под `end4-pC`. В `install.sh` и `scripts/ocr_translate_region.sh` замените имя конфига (`qs -c end4-pC`) и путь установки модуля на свой.
+</details>
+
+<details>
+<summary><b>Работает без интернета?</b></summary>
+
+Нет: OCR работает локально, а перевод идёт через Google. Без сети popup покажет ошибку соединения.
+</details>
+
+## 📄 Лицензия
+
+MIT © 2026 [qubertuwu](https://github.com/qubertuwu)
 
 ---
 
-## 📄 Лицензия
-MIT License. Свободно для использования и модификации.
+<div align="center">
+
+[Telegram](https://t.me/whitelistGh0st) · [GitHub](https://github.com/qubertuwu) · [Все проекты](https://github.com/qubertuwu?tab=repositories)
+
+</div>
